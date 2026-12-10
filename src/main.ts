@@ -86,19 +86,22 @@ function buildModelOptions(selectedId: string): string {
 
 function buildShell(): void {
   el('app').innerHTML = `
-  <header class="top">
-    <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z" fill="url(#g)"/><defs><linearGradient id="g" x1="4" y1="2" x2="20" y2="22"><stop stop-color="#6ea8fe"/><stop offset="1" stop-color="#2dd4a7"/></linearGradient></defs></svg>
+  <div class="hero-banner">
+    <div class="banner-glow" aria-hidden="true"></div>
+    <div class="banner-content">
+      <div class="banner-badge-row">
+        <span class="date-badge">⚡ 官方定價查核 ${DATA_DATE}</span>
+        <span class="badge b-blue">${MODELS.length} 個最新文字模型</span>
+        <span class="badge b-green">支援快取與長上下文規則</span>
+      </div>
+      <h1 class="banner-title">AI API 成本計算器</h1>
+      <p class="banner-sub">OpenAI · Anthropic Claude · Google Gemini · xAI Grok · DeepSeek 旗艦模型比較、每月預算規劃與長程算力成本推估</p>
     </div>
-    <div>
-      <h1>AI API 成本計算器</h1>
-      <p class="sub">OpenAI · Anthropic Claude · Google Gemini · xAI Grok · DeepSeek — ${MODELS.length} 個最新文字模型旗艦比較與算力預算規劃</p>
+    <div class="banner-actions">
+      <a class="btn ghost" href="#sources">📋 計算假設與來源</a>
+      <button class="btn" id="banner-csv-btn" type="button">📥 匯出完整 CSV</button>
     </div>
-    <div class="top-right">
-      <span class="date-badge">官方定價查核 ${DATA_DATE}</span>
-      <a class="src-link" href="#sources">來源與假設 ↓</a>
-    </div>
-  </header>
+  </div>
 
   <div class="grid-top">
     <div class="col-left">
@@ -185,7 +188,7 @@ function buildShell(): void {
       </section>
     </div>
 
-    <div class="col-right" style="display:grid;gap:16px;">
+    <div class="col-right" style="display:grid;gap:20px;">
       <section class="card" id="result-card">
         <h2><span class="step">3</span>主模型估算結果與年度預算<span class="h2-note">USD 計價・含快取與長上下文規則</span></h2>
         <div id="result-body"></div>
@@ -205,7 +208,7 @@ function buildShell(): void {
     <div class="compare-head">
       <h2>同用量・各模型每月成本比較（26 個最新模型排行）</h2>
       <div class="chips" id="filter-chips"></div>
-      <button class="btn ghost" id="btn-csv" type="button">匯出完整 CSV</button>
+      <button class="btn ghost btn-csv-main" type="button">📥 匯出完整 CSV</button>
     </div>
     <div class="chart" id="chart"></div>
     <div class="chart-note" id="chart-note"></div>
@@ -803,7 +806,6 @@ function bindEvents(): void {
     }
     const tr = (e.target as HTMLElement).closest<HTMLTableRowElement>('tr[data-model]');
     if (tr) {
-      // If user clicks tr, open modal or select model. Let's open modal or set main.
       openModal(tr.dataset.model!);
     }
   });
@@ -833,7 +835,10 @@ function bindEvents(): void {
     }
   });
 
-  el('btn-csv').addEventListener('click', exportCsv);
+  // CSV export buttons
+  document.querySelectorAll('#banner-csv-btn, .btn-csv-main').forEach((b) => {
+    b.addEventListener('click', exportCsv);
+  });
 }
 
 // ---------------- init ----------------
